@@ -1,0 +1,9 @@
+---
+ansible_user: ansible
+MONGO_DIGEST: sha256:03cda579c8caad6573cb98c2b3d5ff5ead452a6450561129b89595b4b9c18de2 #sha256:dc192d6b80ed56c64af9980ea0bfff00f652fd4d98e883a6325b9376973f2982
+MONGO_INITDB_ROOT_USERNAME: admin
+ROCKETCHAT_DIGEST: sha256:2b45c666aafcf09fe6c83861303eaeab5fcd3850a39a30af4b4481c9f07febdc #sha256:4306abb2c988b8670b1ab3785989b25fd82898f2938b6b50b8aab9589a695ae5 #8.0
+ROCKETCHAT_PORT: 3000
+ROCKETCHAT_ROOT_URL: https://chat.yourdomain.com
+mongo_replicas: 3
+rocketchat_replicas: 3

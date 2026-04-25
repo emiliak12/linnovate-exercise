@@ -1,0 +1,3 @@
+---
+mongo_replicas: 3
+rocketchat_replicas: 3

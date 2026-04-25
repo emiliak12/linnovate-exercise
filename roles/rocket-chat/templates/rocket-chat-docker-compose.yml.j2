@@ -1,0 +1,65 @@
+services:
+  mongo:
+    image: mongo@{{ MONGO_DIGEST }}
+    restart: always
+    deploy:
+      mode: replicated
+      replicas: {{ mongo_replicas }}
+
+    command: >
+      mongod
+      --replSet rs0
+      --oplogSize 128
+      --keyFile /etc/mongo-keyfile
+      --bind_ip_all
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: {{ MONGO_INITDB_ROOT_USERNAME }}
+      MONGO_INITDB_ROOT_PASSWORD: {{ MONGO_INITDB_ROOT_PASSWORD }}
+
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+      - /opt/mongo-keyfile:/etc/mongo-keyfile:ro
+    {#  - ./init-replica.js:/docker-entrypoint-initdb.d/init-replica.js:ro #}
+
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - rocketchat_net
+
+  rocketchat:
+    image: rocketchat/rocket.chat@{{ ROCKETCHAT_DIGEST }}
+    restart: always
+    deploy:
+      mode: replicated
+      replicas: {{ rocketchat_replicas }}
+
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+    environment:
+      PORT: {{ ROCKETCHAT_PORT }}
+      ROOT_URL: {{ ROCKETCHAT_ROOT_URL }}
+
+      MONGO_URL: mongodb://{{ MONGO_INITDB_ROOT_USERNAME }}:{{ MONGO_INITDB_ROOT_PASSWORD }}@mongo:27017/rocketchat?replicaSet=rs0
+      MONGO_OPLOG_URL: mongodb://{{ MONGO_INITDB_ROOT_USERNAME }}:{{ MONGO_INITDB_ROOT_PASSWORD }}@mongo:27017/local?replicaSet=rs0
+
+    ports:
+      - "{{ ROCKETCHAT_PORT }}:3000"
+
+    networks:
+      - rocketchat_net
+
+volumes:
+  mongo_data:
+  mongo_config:
+
+networks:
+  rocketchat_net:
+    driver: bridge

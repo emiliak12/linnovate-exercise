@@ -1,0 +1,17 @@
+---
+
+- name: configure exercise environment
+  hosts: localhost
+  become: true
+  become_method: sudo
+  remote_user: admin 
+  
+  tasks:
+    - name: test
+      debug:
+        msg: "hello"
+
+    - name: "Set Up Environment"
+      ansible.builtin.include_role:
+        name: roles/rocket-chat
+

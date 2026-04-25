@@ -1,0 +1,15 @@
+---
+
+- name: Load vaulted variables
+  ansible.builtin.include_vars:
+    file: vault.yml
+
+- name: test
+  debug:
+    msg: "{{ MONGO_INITDB_ROOT_PASSWORD }}"
+
+- name: Configure Hosts
+  include_tasks: configure_hosts.yml
+
+- name: Set Up Applications
+  include_tasks: application_setup.yml
